@@ -1,0 +1,20 @@
+{
+  "name": "DAE à proximité – Trouver un défibrillateur",
+  "short_name": "DAE proche",
+  "description": "Le défibrillateur le plus proche en quelques secondes, à partir de la base nationale Géo'DAE.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3f1",
+  "theme_color": "#343638",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Arrêt cardiaque", "url": "./#urgence" },
+    { "name": "Carte", "url": "./#map" }
+  ]
+}

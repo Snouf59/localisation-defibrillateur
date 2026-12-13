@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://data.geopf.fr; connect-src 'self' https://data.geopf.fr; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Trouvez en quelques secondes le défibrillateur (DAE) le plus proche, à partir de la base nationale Géo'DAE. Gratuit, sans compte, sans publicité, fonctionne hors connexion.">
+<meta name="theme-color" content="#f4f3f1">
+<link rel="preload" href="fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<title>DAE à proximité – Trouver un défibrillateur</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+  <div class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"><div><b>DAE à proximité</b><small>Défibrillateurs · base Géo'DAE</small></div></div>
+  <a class="by" href="https://www.qsenord.com" target="_blank" rel="noopener" title="QSE NORD – Prévenir · Former · Protéger"><img src="icons/qsenord-logo.png" alt="QSE NORD – Prévenir, Former, Protéger" width="129" height="40"></a>
+  <span id="net" class="net" role="status" hidden>Hors connexion</span>
+</header>
+
+<section class="sos" aria-label="Numéros d'urgence">
+  <a class="call c15" href="tel:15"><b>15</b><span>SAMU</span></a>
+  <a class="call c112" href="tel:112"><b>112</b><span>Urgence</span></a>
+  <a class="call c18" href="tel:18"><b>18</b><span>Pompiers</span></a>
+  <button id="cprBtn" class="cpr" type="button">❤️ Arrêt cardiaque<span>Guide pas à pas</span></button>
+</section>
+
+<main id="main" tabindex="-1">
+  <section id="v-near" class="view" aria-labelledby="t-near">
+    <h1 id="t-near" class="sr">Défibrillateurs à proximité</h1>
+    <div id="near"></div>
+  </section>
+  <section id="v-map" class="view" hidden aria-label="Carte">
+    <div id="map" role="application" aria-label="Carte des défibrillateurs"></div>
+    <p id="mapHint" class="map-hint" hidden></p>
+  </section>
+  <section id="v-guide" class="view" hidden aria-labelledby="t-guide">
+    <h1 id="t-guide">Gestes qui sauvent</h1>
+    <div id="guide"></div>
+  </section>
+  <section id="v-info" class="view" hidden aria-labelledby="t-info">
+    <h1 id="t-info">Informations</h1>
+    <div id="info"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Navigation">
+  <button type="button" data-view="near" aria-current="page"><i>📍</i>Proximité</button>
+  <button type="button" data-view="map"><i>🗺️</i>Carte</button>
+  <button type="button" data-view="guide"><i>🩺</i>Gestes</button>
+  <button type="button" data-view="info"><i>ℹ️</i>Infos</button>
+</nav>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheetTitle"><div id="sheetBody"></div></dialog>
+<dialog id="cpr" class="cpr-mode" aria-labelledby="cprTitle"><div id="cprBody"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="noscript">Cette application nécessite JavaScript. En cas d'urgence, appelez le 15, le 18 ou le 112.</p></noscript>
+</body>
+</html>

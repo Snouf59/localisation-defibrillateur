@@ -1,0 +1,68 @@
+# Publication de l'application « DAE à proximité » sur GitHub Pages (defibrillateur.qsenord.com).
+# Les données Géo'DAE sont téléchargées et préparées à chaque publication,
+# et au moins une fois par jour. Elles ne sont jamais enregistrées dans le dépôt.
+name: Publication du site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 3 * * *'   # chaque jour vers 4 h 23 (heure de Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tests
+        run: node tools/test-dae.mjs
+
+      - name: Données Géo'DAE (base nationale des défibrillateurs)
+        # Échoue, et donc ne publie rien, si les données semblent anormales :
+        # le site en ligne garde alors la version précédente.
+        run: >-
+          node tools/build-dae-data.mjs
+          --out data
+          --previous "https://defibrillateur.qsenord.com/data/meta.json"
+
+      - name: Version de l'application (mise à jour du cache hors connexion)
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::12}/" sw.js
+
+      - name: Préparation du site
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'tools' ./ _site/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
