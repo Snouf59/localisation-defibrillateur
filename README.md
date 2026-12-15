@@ -3,7 +3,7 @@
 Application web gratuite qui trouve en quelques secondes le défibrillateur (DAE) le plus proche, à partir de la **base nationale Géo'DAE**. Elle intègre aussi un guide « arrêt cardiaque » et des fiches de gestes qui sauvent.
 
 - Gratuite, sans compte, sans publicité, sans cookie, sans mesure d'audience.
-- S'installe sur l'écran d'accueil (application web progressive) et fonctionne hors connexion.
+- S'installe sur l'écran d'accueil (application web progressive) grâce au bouton « Installer » : installation directe sur Android, mode d'emploi pas à pas sur iPhone. Fonctionne hors connexion.
 - Hébergement gratuit sur GitHub Pages, données actualisées automatiquement chaque jour.
 
 Adresse : **https://defibrillateur.qsenord.com**

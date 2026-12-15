@@ -7,7 +7,7 @@ import { bearing, cardinal, dms, fmtDistance, fmtWalk } from './geo.js';
 import { hoursStatus, hoursText } from './hours.js';
 import { Metronome, NUMBERS, SHEETS } from './guide.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const GEOCODER = 'https://data.geopf.fr/geocodage';
 const FLAG = { EXT: 1, LIBRE: 2, PCSEC: 4, ACCUEIL: 8, MOBILE: 16, NON_VALIDE: 32, ETAT_INCONNU: 64 };
 const DECLARE_URL = 'https://geodae.atlasante.fr/apropos';
@@ -441,14 +441,63 @@ function renderGuide() {
       h('a', { class: 'primary', href: QSE_URL, target: '_blank', rel: 'noopener' }, 'Se former avec QSE NORD →')));
 }
 
+// ---------------------------------------------------------------- installation sur l'écran d'accueil
+// Android / Chrome / Edge : le navigateur propose l'installation (beforeinstallprompt),
+// on la déclenche depuis notre bouton. iPhone / iPad : Safari ne le permet pas,
+// on affiche la marche à suivre (Partager → Sur l'écran d'accueil).
+let installPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const canInstall = () => !isStandalone() && (installPrompt != null || isIOS);
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; refreshInstall(); });
+addEventListener('appinstalled', () => { installPrompt = null; refreshInstall(); toast('Application installée sur l\'écran d\'accueil'); });
+
+function refreshInstall() {
+  const b = $('#installBtn'); if (b) b.hidden = !canInstall();
+  if (state.view === 'info') renderInfo();
+}
+
+async function install() {
+  if (installPrompt) {
+    const p = installPrompt; installPrompt = null;
+    p.prompt();
+    try { await p.userChoice; } catch { /* sans incidence */ }
+    refreshInstall();
+    return;
+  }
+  if (isIOS) { openInstallHelp(); return; }
+  toast('Ouvrez le menu du navigateur puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».');
+}
+
+function openInstallHelp() {
+  const dlg = $('#sheet');
+  const notSafari = /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+  add(clear($('#sheetBody')),
+    h('button', { class: 'close', type: 'button', 'aria-label': 'Fermer', onclick: () => dlg.close() }, '✕'),
+    h('h2', { id: 'sheetTitle' }, 'Installer sur l\'iPhone'),
+    h('p', {}, 'L\'icône « DAE proche » apparaîtra sur votre écran d\'accueil, comme une application. Elle s\'ouvre en un geste et fonctionne hors connexion.'),
+    notSafari ? h('p', { class: 'card warn small' }, 'Si l\'option n\'apparaît pas, ouvrez cette page dans Safari.') : null,
+    h('ol', { class: 'install-steps' },
+      h('li', {}, h('span', { class: 'ico', 'aria-hidden': 'true' }, '⬆️'), h('span', {}, 'Touchez le bouton ', h('b', {}, 'Partager'), ' (carré avec une flèche vers le haut), en bas ou en haut de l\'écran.')),
+      h('li', {}, h('span', { class: 'ico', 'aria-hidden': 'true' }, '➕'), h('span', {}, 'Faites défiler et choisissez ', h('b', {}, '« Sur l\'écran d\'accueil »'), '.')),
+      h('li', {}, h('span', { class: 'ico', 'aria-hidden': 'true' }, '✅'), h('span', {}, 'Touchez ', h('b', {}, 'Ajouter'), ' en haut à droite.'))),
+    h('button', { type: 'button', class: 'primary', onclick: () => dlg.close() }, 'J\'ai compris'));
+  dlg.showModal();
+}
+
 // ---------------------------------------------------------------- infos
 function renderInfo() {
   const m = getMeta();
   const root = clear($('#info'));
   const saveBtn = h('button', { type: 'button', class: 'primary', onclick: saveZone }, '⬇ Enregistrer ma zone (15 km) pour le hors connexion');
-  add(root, 
+  add(root,
+    h('div', { class: 'card' }, h('b', {}, 'Installer l\'application'),
+      isStandalone()
+        ? h('p', {}, '✓ L\'application est installée sur cet appareil.')
+        : h('p', {}, 'Ajoutez « DAE proche » à l\'écran d\'accueil de votre téléphone : en cas d\'urgence, elle s\'ouvre en un geste, sans chercher le site.'),
+      canInstall() ? h('button', { type: 'button', class: 'primary', onclick: install }, '📲 Installer sur mon téléphone') : null,
+      !isStandalone() && !canInstall() ? h('p', { class: 'small' }, 'Depuis le menu du navigateur : « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».') : null),
     h('div', { class: 'card' }, h('b', {}, 'Utilisation hors connexion'),
-      h('p', {}, 'L\'application s\'installe sur l\'écran d\'accueil depuis le menu du navigateur (« Ajouter à l\'écran d\'accueil »). Les zones consultées sont conservées sur l\'appareil.'),
+      h('p', {}, 'Les zones consultées sont conservées sur l\'appareil. Pour être sûr d\'avoir votre secteur sans réseau, enregistrez-le :'),
       saveBtn),
     h('div', { class: 'card' }, h('b', {}, 'Source des données'),
       h('p', {}, m ? `${m.count.toLocaleString('fr-FR')} défibrillateurs en service, issus de la base nationale Géo'DAE (${m.source.producer}). Données actualisées automatiquement chaque jour, dernière mise à jour le ${fmtDate(m.generatedAt)}.` : 'Chargement…'),
@@ -508,6 +557,8 @@ function openMap() {
 function init() {
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
   $('#cprBtn').addEventListener('click', openCPR);
+  $('#installBtn').addEventListener('click', install);
+  refreshInstall();
   const net = () => { $('#net').hidden = navigator.onLine; };
   addEventListener('online', net); addEventListener('offline', net); net();
   renderNear({});

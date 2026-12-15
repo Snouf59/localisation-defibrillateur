@@ -3,6 +3,7 @@
   "short_name": "DAE proche",
   "description": "Le défibrillateur le plus proche en quelques secondes, à partir de la base nationale Géo'DAE.",
   "lang": "fr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
